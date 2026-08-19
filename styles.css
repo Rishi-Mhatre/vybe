@@ -1,0 +1,50 @@
+:root{
+	--bg-1: #0b1220;
+	--bg-2: #071226;
+	--glass: rgba(255,255,255,0.04);
+	--muted: #9aa4b2;
+	--accent: #ff2d55;
+	--text: #e6eef8;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,var(--bg-2) 0%, var(--bg-1) 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.02)}
+.top h1{margin:0;font-size:1.25rem;font-weight:700}
+#searchForm{display:flex;flex:1;gap:10px;max-width:720px;margin-left:auto}
+#searchInput{flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:var(--text);outline:none}
+#searchInput::placeholder{color:rgba(230,238,248,0.5)}
+main{padding:18px;flex:1;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;width:100%}
+#controls{display:flex;gap:12px;margin-bottom:18px}
+button{background:transparent;color:var(--text);border:1px solid transparent;padding:8px 12px;border-radius:12px;cursor:pointer;font-weight:600}
+button:hover{background:rgba(255,255,255,0.02)}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.track{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);cursor:pointer;transition:transform .14s,box-shadow .14s}
+.track:hover{transform:translateY(-6px);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+.track img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.track .info{display:flex;flex-direction:column}
+.track .title{font-weight:700;font-size:1rem}
+.track .subtitle{color:var(--muted);font-size:0.9rem;margin-top:4px}
+#loadMoreWrap{text-align:center;margin:18px 0}
+
+/* Player: modern glass card */
+#player{position:fixed;left:20px;right:20px;bottom:20px;display:flex;gap:18px;align-items:center;padding:14px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));box-shadow:0 10px 40px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.04);backdrop-filter:blur(8px)}
+#player.hidden{display:none}
+#player img{width:84px;height:84px;border-radius:12px;object-fit:cover}
+.meta{flex:1;min-width:0}
+#title{font-weight:700;font-size:1rem}
+#artist{color:var(--muted);font-size:0.95rem;margin-top:4px}
+.controls{display:flex;align-items:center;gap:12px}
+#play{width:54px;height:54px;border-radius:999px;background:var(--accent);border:none;color:white;font-weight:700;font-size:1.1rem;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 18px rgba(255,45,85,0.18)}
+#time{color:var(--muted);font-size:0.9rem}
+#progress{width:320px;margin-left:6px;appearance:none;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--accent),#ff8ba7);outline:none}
+#progress::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:white;box-shadow:0 2px 6px rgba(0,0,0,0.4)}
+
+@media(max-width:800px){
+	#results{grid-template-columns:1fr}
+	.top{padding:12px}
+	#player{left:12px;right:12px;bottom:12px;padding:12px}
+	#player img{width:72px;height:72px}
+	#progress{width:160px}
+}
+

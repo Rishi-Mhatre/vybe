@@ -1,0 +1,18 @@
+{
+  "name": "vybe",
+  "version": "1.0.0",
+  "description": "This is a free creators and fan based music streaming platform",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "music",
+    "free",
+    "fan",
+    "remixes",
+    "vybe"
+  ],
+  "author": "Rishi",
+  "license": "ISC"
+}

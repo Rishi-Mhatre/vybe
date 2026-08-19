@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OpenMusic — Audius Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>OpenMusic</h1>
+    <form id="searchForm">
+      <input id="searchInput" placeholder="Search tracks or artists" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+  </header>
+
+  <main>
+    <section id="controls">
+      <button id="trendingBtn">Trending</button>
+      <button id="latestBtn">Latest</button>
+    </section>
+
+    <section id="results" aria-live="polite"></section>
+    <div id="loadMoreWrap"><button id="loadMoreBtn">Load more</button></div>
+  </main>
+
+  <div id="player" class="hidden">
+    <img id="art" src="" alt="cover">
+    <div class="meta">
+      <div id="title">Title</div>
+      <div id="artist">Artist</div>
+    </div>
+    <div class="controls">
+      <button id="play">Play</button>
+      <div id="time">0:00 / 0:00</div>
+    </div>
+    <input id="progress" type="range" min="0" max="100" value="0">
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
