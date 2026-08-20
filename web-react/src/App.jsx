@@ -4,6 +4,10 @@ import NowPlaying from './components/NowPlaying'
 const BASE = 'https://api.audius.co/v1'
 const LIMIT = 20
 
+function getSystemTheme(){
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
 export default function App(){
   const [query, setQuery] = useState('')
   const [items, setItems] = useState([])
@@ -20,6 +24,22 @@ export default function App(){
   const [duration, setDuration] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [playerExpanded, setPlayerExpanded] = useState(false)
+  const [themePreference, setThemePreference] = useState(() => localStorage.getItem('vybe-theme') || 'system')
+  const [systemTheme, setSystemTheme] = useState(getSystemTheme)
+
+  const currentArtwork = current?.artwork && (current.artwork['480x480'] || current.artwork)
+  const activeTheme = themePreference === 'system' ? systemTheme : themePreference
+
+  useEffect(() => {
+    localStorage.setItem('vybe-theme', themePreference)
+  }, [themePreference])
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const onThemeChange = event => setSystemTheme(event.matches ? 'dark' : 'light')
+    mediaQuery.addEventListener?.('change', onThemeChange)
+    return () => mediaQuery.removeEventListener?.('change', onThemeChange)
+  }, [])
 
   useEffect(() => { fetchTrending(0) }, [])
 
@@ -132,7 +152,12 @@ export default function App(){
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={activeTheme} style={{'--ambient-artwork': currentArtwork ? `url("${currentArtwork}")` : 'none'}}>
+      <div className={`ambient-backdrop ${playing ? 'is-playing' : ''}`} aria-hidden="true">
+        <div className="ambient-waveform">
+          {Array.from({length: 28}, (_, index) => <span key={index} style={{'--bar-delay': `${index * 0.055}s`, '--bar-height': `${28 + ((index * 17) % 64)}%`}} />)}
+        </div>
+      </div>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">∮</div>
@@ -144,30 +169,56 @@ export default function App(){
           <button className={`nav-item ${mode === 'latest' ? 'active' : ''}`} onClick={async () => { setMode('latest'); setOffset(0); await fetchLatest(0, false) }}>Latest</button>
           <button className={`nav-item ${mode === 'playlists' ? 'active' : ''}`} onClick={async () => { setMode('playlists'); setOffset(0); await fetchPlaylists(0, false) }}>Playlists</button>
           <button className={`nav-item ${mode === 'albums' ? 'active' : ''}`} onClick={async () => { setMode('albums'); setOffset(0); await fetchLatest(0, false) }}>Albums</button>
+          <button className={`nav-item settings-nav-item ${mode === 'settings' ? 'active' : ''}`} onClick={() => setMode('settings')} aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+          </button>
         </nav>
       </aside>
 
       <div className="main-panel">
         <header className="topbar">
           <div className="topbar-title"></div>
-          <form onSubmit={doSearch} className="search-wrap">
+          {mode !== 'settings' && <form onSubmit={doSearch} className="search-wrap">
             <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search songs, artists, albums" />
             <button className="search-button" type="submit" aria-label="Search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>
-          </form>
+          </form>}
         </header>
 
         <main className="content">
-          <section className="hero">
+          {mode !== 'settings' && <section className="hero">
             <div>
               <div className="eyebrow">Curated for you</div>
               <h2>New sound, new mood</h2>
               <p>Discover tracks tailored to your taste with a clean, immersive listening flow.</p>
             </div>
             <button className="hero-btn">Play mix</button>
-          </section>
+          </section>}
 
+          {mode === 'settings' ? (
+            <section className="settings-panel">
+              <div className="settings-heading">
+                <div className="eyebrow">Personalize VYBE</div>
+                <h2>Settings</h2>
+                <p>Choose how VYBE should look on this device.</p>
+              </div>
+              <div className="settings-group">
+                <div>
+                  <h3>Appearance</h3>
+                  <p>Theme preference</p>
+                </div>
+                <div className="theme-options" role="group" aria-label="Theme preference">
+                  {['light', 'dark', 'system'].map(option => (
+                    <button key={option} className={`theme-option ${themePreference === option ? 'active' : ''}`} onClick={() => setThemePreference(option)} aria-pressed={themePreference === option}>
+                      <span className={`theme-icon theme-icon-${option}`} aria-hidden="true" />
+                      <span>{option[0].toUpperCase() + option.slice(1)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ) : <>
           {error && <div className="error-box">Error: {error.message || String(error)}</div>}
 
           <section className="section-header">
@@ -196,6 +247,7 @@ export default function App(){
           {(!items || items.length === 0) && !loading && <div className="empty-state">No results</div>}
           <div ref={sentinelRef} className="scroll-sentinel" aria-hidden="true" />
           {loading && <div className="loading-row">Loading…</div>}
+          </>}
         </main>
       </div>
 
