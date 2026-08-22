@@ -3,7 +3,8 @@ import React from 'react'
 export default function NowPlaying({current, playing, onToggle, currentTime, duration, onSeek, expanded, onExpand, onClose}){
   if (!current) return null
 
-  const artwork = (current.artwork && (current.artwork['480x480'] || current.artwork)) || ''
+  const fallbackArtwork = '/fallback-artwork.svg'
+  const artwork = (current.artwork && (current.artwork['480x480'] || current.artwork)) || fallbackArtwork
   const title = current.title || 'Untitled'
   const artist = current.user && current.user.name
   const playIcon = playing ? (
@@ -26,7 +27,7 @@ export default function NowPlaying({current, playing, onToggle, currentTime, dur
     <>
       <div className={`nowplaying ${expanded ? 'is-expanded' : ''}`} style={{'--np-background-image': `url("${artwork}")`}}>
         {expanded && <button className="np-close" onClick={onClose} aria-label="Close expanded player">X</button>}
-        <img className="np-artwork" src={artwork} alt={`${title} artwork`} onClick={onExpand} />
+        <img className="np-artwork" src={artwork} alt={`${title} artwork`} onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = fallbackArtwork }} onClick={onExpand} />
         <div className="np-meta">
           <div className="np-title">{title}</div>
           <div className="np-artist">{artist}</div>
