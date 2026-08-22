@@ -1521,7 +1521,7 @@ input:focus-visible {
     justify-content: center;
     overflow-x: auto;
     padding-bottom: 6px;
-    margin-top: 10px;
+    margin-top: 12px;
     scrollbar-width: none;
     width: 100%;
   }
