@@ -5,8 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/auth': 'http://localhost:3001',
-      '/playlists': 'http://localhost:3001'
+      '/auth': 'https://vybe-y5bt.onrender.com',
+      '/playlists': 'https://vybe-y5bt.onrender.com'
     }
   }
 })
